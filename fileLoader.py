@@ -1,5 +1,12 @@
 import tokenizerV1 as t1
 import tokenizerv2 as t2
+from importlib.metadata import version
+import tiktoken 
+import GPTDatasetV1
+from torch.utils.data import Dataset ,DataLoader
+
+print("tiktoken version:", version("tiktoken"))
+
 
 with open("the-verdict.txt", "r", encoding="utf-8") as f:
     raw_text = f.read()
@@ -32,7 +39,7 @@ vocab_size = len(all_words)
 
 vocab = {token:integer for integer, token in enumerate(all_words)}
 for i, item in enumerate(vocab.items()):
-    print(item)
+    #print(item)
     if i >= 50:
         break
 
@@ -52,7 +59,7 @@ ids = t1.encode(text)
 t2 = t2.tokenizerV2(vocab)
 
 text = "Hello, do you like tea?"
-print(t2.encode(text))
+#print(t2.encode(text))
 
 
 text1 = "Hello, do you like tea?"
@@ -60,10 +67,47 @@ text2 = "In the sunlit terraces of the palace."
 
 text = " <|endoftext|> ".join((text1, text2))
 
-print(text)
+#print(text)
 
-print(t2.encode(text))
-print(t2.decode(t2.encode(text)))
+#print(t2.encode(text))
+#print(t2.decode(t2.encode(text)))
 
-for i, item in enumerate(list(vocab.items() ) [-5:]):
-    print(item)
+#for i, item in enumerate(list(vocab.items() ) [-5:]):
+  #print(item)
+
+tokenizer = tiktoken.get_encoding("gpt2")
+
+text = ("Hello, do you like tea? <|endoftext|> In the sunlit terraces" "of someunknownPlace.")
+
+integers = tokenizer.encode(text, allowed_special={"<|endoftext|>"})
+#print(integers)
+
+#print(tokenizer.encode("Akwirw ier", allowed_special={"<|endoftext|>"}))
+
+strings = tokenizer.decode(integers)
+#print(strings)
+
+with open("the-verdict.txt", "r", encoding="utf-8") as f:
+    raw_text = f.read()
+
+enc_text = tokenizer.encode(raw_text, allowed_special={"<|endoftext|>"})
+print(len(enc_text))
+
+enc_sample = enc_text[50:]
+
+context_size = 4
+x = enc_sample[:context_size]
+y = enc_sample[1:context_size+1]
+print(f"x: {x}")
+print(f"y:      {y}")
+
+#for i in range(1, context_size+1):
+#    context = enc_sample[:i]
+#    desired = enc_sample[i]
+#    print(context, "---->", desired)
+
+#for i in range(1, context_size+1):
+#    context = enc_sample[:i]
+#    desired = enc_sample[i]
+#    print(tokenizer.decode(context), "---->", tokenizer.decode([desired]))
+
